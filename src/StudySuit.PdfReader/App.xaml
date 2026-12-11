@@ -1,0 +1,55 @@
+<Application x:Class="StudySuit.PdfReader.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:conv="clr-namespace:StudySuit.PdfReader.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <conv:BoolToVisibilityConverter x:Key="InverseBoolToVis" Invert="True" />
+            <conv:NullToVisibilityConverter x:Key="NullToVis" />
+            <conv:NullToVisibilityConverter x:Key="InverseNullToVis" Invert="True" />
+            <conv:HighlightFillConverter x:Key="HighlightFill" />
+            <conv:HighlightBorderConverter x:Key="HighlightBorder" />
+            <conv:ThemeIconConverter x:Key="ThemeIcon" />
+            <conv:FullScreenIconConverter x:Key="FullScreenIcon" />
+            <conv:HexToBrushConverter x:Key="HexToBrush" />
+            <conv:EnumEqualConverter x:Key="EnumEqual" />
+            <conv:StringEqualConverter x:Key="StringEqual" />
+            <conv:StringEqualMultiConverter x:Key="StringEqualMulti" />
+            <conv:PinIconConverter x:Key="PinIcon" />
+
+            <!-- Apple Typography: SF Pro Display / SF Pro Text with modern clean fallbacks -->
+            <FontFamily x:Key="AppleSystemFontFamily">SF Pro Display, SF Pro Text, SF Pro, -apple-system, BlinkMacSystemFont, Segoe UI Variable Text, Segoe UI, Helvetica Neue, Arial, sans-serif</FontFamily>
+
+            <Style TargetType="{x:Type Window}">
+                <Setter Property="FontFamily" Value="{StaticResource AppleSystemFontFamily}" />
+                <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+                <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+            </Style>
+
+            <Style TargetType="{x:Type TextBlock}">
+                <Setter Property="FontFamily" Value="{StaticResource AppleSystemFontFamily}" />
+                <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+                <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+            </Style>
+
+            <Style TargetType="{x:Type Control}">
+                <Setter Property="FontFamily" Value="{StaticResource AppleSystemFontFamily}" />
+            </Style>
+
+            <!-- Global Touch Screen Scrolling Support for All Controls -->
+            <Style TargetType="{x:Type ScrollViewer}" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+                <Setter Property="PanningMode" Value="Both" />
+                <Setter Property="PanningDeceleration" Value="0.001" />
+                <Setter Property="PanningRatio" Value="1.0" />
+                <Setter Property="IsManipulationEnabled" Value="True" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

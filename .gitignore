@@ -1,0 +1,7 @@
+bin/
+obj/
+*.WebView2/
+dist/
+publish/
+installer/_staging_*/
+installer/StudyMateAI.Setup/payload.zip

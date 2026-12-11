@@ -1,0 +1,815 @@
+<ui:FluentWindow x:Class="StudySuit.PdfReader.Views.AiSettingsDialog"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:models="clr-namespace:StudySuit.PdfReader.Models"
+                 Title="InkWeaver - Assistant &amp; Model Settings"
+                 Icon="pack://application:,,,/Assets/InkWeaver_highres.png"
+                 Width="800"
+                 Height="750"
+                 MinWidth="660"
+                 MinHeight="620"
+                 WindowStartupLocation="CenterOwner"
+                 ResizeMode="CanResizeWithGrip"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Title="InkWeaver - Settings"
+                     ShowMaximize="False"
+                     ShowMinimize="False"
+                     Grid.Row="0" />
+
+        <!-- Navigation Tab Switcher -->
+        <Border Grid.Row="1"
+                Margin="24,6,24,6"
+                Padding="3"
+                CornerRadius="8"
+                Background="{DynamicResource LayerFillColorDefaultBrush}"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="TabAiModelsRadio"
+                             GroupName="SettingsTabs"
+                             IsChecked="True"
+                             Checked="SettingsTabRadio_Checked"
+                             Padding="14,6"
+                             Cursor="Hand">
+                    <RadioButton.Template>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="TabPill"
+                                    Background="Transparent"
+                                    CornerRadius="6"
+                                    Padding="{TemplateBinding Padding}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:SymbolIcon Symbol="BotSparkle24" FontSize="15" Margin="0,0,6,0" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="AI &amp; Models" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="TabPill" Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                                    <Setter TargetName="TabPill" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                    <Setter TargetName="TabPill" Property="BorderThickness" Value="1" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="TabPill" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </RadioButton.Template>
+                </RadioButton>
+
+                <RadioButton x:Name="TabPersonalisationRadio"
+                             GroupName="SettingsTabs"
+                             IsChecked="False"
+                             Checked="SettingsTabRadio_Checked"
+                             Padding="14,6"
+                             Margin="4,0,0,0"
+                             Cursor="Hand">
+                    <RadioButton.Template>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="TabPill"
+                                    Background="Transparent"
+                                    CornerRadius="6"
+                                    Padding="{TemplateBinding Padding}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:SymbolIcon Symbol="Color24" FontSize="15" Margin="0,0,6,0" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="Personalisation" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="TabPill" Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                                    <Setter TargetName="TabPill" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                    <Setter TargetName="TabPill" Property="BorderThickness" Value="1" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="TabPill" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </RadioButton.Template>
+                </RadioButton>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer x:Name="AiModelsTabScrollViewer"
+                      Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto"
+                      PanningMode="VerticalOnly"
+                      PanningDeceleration="0.001"
+                      PanningRatio="1.0"
+                      IsManipulationEnabled="True"
+                      Padding="24,10,24,12">
+            <StackPanel>
+                <!-- Section 1: Model Provider & Endpoint -->
+                <TextBlock Text="Model Provider &amp; Endpoint" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+                <Border Padding="16"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Provider Preset" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <ComboBox x:Name="ProviderBox"
+                                  ItemsSource="{x:Static models:AiProviderDefaults.Presets}"
+                                  DisplayMemberPath="DisplayName"
+                                  SelectionChanged="ProviderBox_SelectionChanged"
+                                  Margin="0,0,0,12" />
+
+                        <TextBlock Text="Base URL" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <ui:TextBox x:Name="BaseUrlBox"
+                                    PlaceholderText="e.g., http://localhost:11434 or https://api.openai.com/v1"
+                                    Margin="0,0,0,12" />
+
+                        <TextBlock Text="Chat Model Name" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="ModelBox"
+                                      Grid.Column="0"
+                                      IsEditable="True"
+                                      ToolTip="Model used for text chat and document analysis" />
+                            <ui:Button x:Name="FetchModelsButton"
+                                       Grid.Column="1"
+                                       Appearance="Secondary"
+                                       Margin="8,0,0,0"
+                                       Padding="12,7"
+                                       Click="FetchModelsButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="15" Margin="0,0,6,0" />
+                                    <TextBlock Text="Fetch Models" FontSize="12" />
+                                </StackPanel>
+                            </ui:Button>
+                        </Grid>
+
+                        <CheckBox x:Name="AutoReferenceOpenPdfCheck"
+                                  Content="Auto-reference PDF when viewing a document in chat (Default: Off)"
+                                  ToolTip="When enabled, AI automatically includes context from the currently viewed PDF. When disabled (default: Off), AI only uses PDF context when you turn on 'Include PDF'."
+                                  FontSize="12"
+                                  Margin="0,0,0,12" />
+
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock x:Name="ApiKeyHint"
+                                       DockPanel.Dock="Right"
+                                       Text="Optional for local models"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Text="API Key" FontSize="12" FontWeight="SemiBold" />
+                        </DockPanel>
+                        <ui:PasswordBox x:Name="ApiKeyBox"
+                                        PlaceholderText="Enter provider API key (encrypted locally per user)" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Local LLM Connection & Presets Card -->
+                <Border Padding="16"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <ui:SymbolIcon Symbol="Laptop24" FontSize="16" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Local LLM Connection &amp; Quick Presets" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock Text="Run your preferred local AI server on your machine, then click a preset below or click 'Fetch Models' above to connect:"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,10" />
+
+                        <WrapPanel Margin="0,0,0,8">
+                            <ui:Button x:Name="PresetOllamaButton"
+                                       Appearance="Secondary"
+                                       Padding="10,5"
+                                       Margin="0,0,8,6"
+                                       Click="PresetOllamaButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Server24" FontSize="13" Margin="0,0,5,0" />
+                                    <TextBlock Text="Ollama (:11434)" FontSize="11.5" />
+                                </StackPanel>
+                            </ui:Button>
+                            <ui:Button x:Name="PresetLmStudioButton"
+                                       Appearance="Secondary"
+                                       Padding="10,5"
+                                       Margin="0,0,8,6"
+                                       Click="PresetLmStudioButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Desktop24" FontSize="13" Margin="0,0,5,0" />
+                                    <TextBlock Text="LM Studio (:1234)" FontSize="11.5" />
+                                </StackPanel>
+                            </ui:Button>
+                            <ui:Button x:Name="PresetLlamaCppButton"
+                                       Appearance="Secondary"
+                                       Padding="10,5"
+                                       Margin="0,0,8,6"
+                                       Click="PresetLlamaCppButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Code24" FontSize="13" Margin="0,0,5,0" />
+                                    <TextBlock Text="llama.cpp (:9931)" FontSize="11.5" />
+                                </StackPanel>
+                            </ui:Button>
+                        </WrapPanel>
+
+                        <TextBlock Text="• Ollama: Run 'ollama run llama3.2' in terminal (default: http://localhost:11434)&#x0a;• LM Studio: Start Local Server in the Developer tab (default: http://localhost:1234/v1)&#x0a;• llama.cpp: Run 'llama-server.exe -m model.gguf --port 9931' (default: http://localhost:9931/v1)"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Section 2: Generation, Personality & Response Format -->
+                <TextBlock Text="Generation, Personality &amp; Response Format" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+                <Border Padding="16"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="140" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock x:Name="TempLabel" DockPanel.Dock="Right" Text="0.4" FontSize="12" FontWeight="SemiBold" />
+                                    <TextBlock Text="Temperature" FontSize="12" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <Slider x:Name="TemperatureSlider"
+                                        Minimum="0"
+                                        Maximum="1.5"
+                                        TickFrequency="0.1"
+                                        IsSnapToTickEnabled="True"
+                                        ValueChanged="TemperatureSlider_ValueChanged" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Max Tokens" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <ui:TextBox x:Name="MaxTokensBox" Text="2048" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Exam / Persona Preset & Answer Length -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Personalisation / Exam Preset" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <ComboBox x:Name="PersonaPresetBox"
+                                          ItemsSource="{x:Static models:AiPersonalisationDefaults.PersonaPresets}"
+                                          DisplayMemberPath="DisplayName"
+                                          SelectedValuePath="Kind"
+                                          SelectionChanged="PersonaPresetBox_SelectionChanged" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Answer Length" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <ComboBox x:Name="AnswerLengthBox"
+                                          ItemsSource="{x:Static models:AiPersonalisationDefaults.AnswerLengths}"
+                                          DisplayMemberPath="DisplayName"
+                                          SelectedValuePath="Length" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- AI Tools & Interactive Agentic Capabilities Section -->
+                        <Border Padding="14"
+                                CornerRadius="8"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                Margin="0,0,0,14">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <TextBlock Text="AI Tools &amp; Agentic Capabilities" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="Control which tools the AI assistant is allowed to use"
+                                               DockPanel.Dock="Right"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Column 1 Tools -->
+                                    <StackPanel Grid.Column="0">
+                                        <CheckBox x:Name="ToolWebSearchCheck"
+                                                  Content="Web Search (Google / DuckDuckGo)"
+                                                  FontSize="11.5" FontWeight="SemiBold"
+                                                  Margin="0,0,0,2"
+                                                  ToolTip="Allows the AI to search the web for up-to-date facts, current affairs, and research." />
+                                        <TextBlock Text="Live internet search for real-time data &amp; facts."
+                                                   FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Margin="24,0,0,8" />
+
+                                        <CheckBox x:Name="ToolFetchWebpageCheck"
+                                                  Content="Webpage Content Fetching (Dynamic &amp; Static)"
+                                                  FontSize="11.5" FontWeight="SemiBold"
+                                                  Margin="0,0,0,2"
+                                                  ToolTip="Allows AI to fetch, scrape, and read the full text of any URL link or website." />
+                                        <TextBlock Text="Extracts readable text from articles, documentation &amp; blogs."
+                                                   FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Margin="24,0,0,8" />
+
+                                        <CheckBox x:Name="ToolSketchfab3DCheck"
+                                                  Content="Sketchfab 3D Interactive Models"
+                                                  FontSize="11.5" FontWeight="SemiBold"
+                                                  Margin="0,0,0,2"
+                                                  ToolTip="Allows AI to find and embed interactive 3D models via CDN with orbit, zoom, and pan controls." />
+                                        <TextBlock Text="Embeds 360° 3D models for biology, anatomy, astronomy &amp; physics."
+                                                   FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Margin="24,0,0,8" />
+
+                                        <CheckBox x:Name="ToolImageSearchCheck"
+                                                  Content="Visual References &amp; Image Embedding"
+                                                  FontSize="11.5" FontWeight="SemiBold"
+                                                  Margin="0,0,0,2"
+                                                  ToolTip="Allows AI to search and embed relevant visual illustrations and photos." />
+                                        <TextBlock Text="Inline visual references for educational concepts."
+                                                   FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Margin="24,0,0,4" />
+                                    </StackPanel>
+
+                                    <!-- Column 2 Tools -->
+                                    <StackPanel Grid.Column="2">
+                                        <CheckBox x:Name="ToolMermaidCheck"
+                                                  Content="Mermaid Diagrams &amp; Flowcharts"
+                                                  FontSize="11.5" FontWeight="SemiBold"
+                                                  Margin="0,0,0,2"
+                                                  ToolTip="Allows AI to generate interactive flowcharts, sequence diagrams, class models, and state diagrams." />
+                                        <TextBlock Text="Renders diagrams directly in the conversation flow."
+                                                   FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Margin="24,0,0,8" />
+
+                                        <CheckBox x:Name="ToolChartsCheck"
+                                                  Content="Data Visualizations &amp; Charts"
+                                                  FontSize="11.5" FontWeight="SemiBold"
+                                                  Margin="0,0,0,2"
+                                                  ToolTip="Allows AI to render comparison charts, bar plots, and data tables." />
+                                        <TextBlock Text="Visual charts for comparisons and statistics."
+                                                   FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Margin="24,0,0,8" />
+
+                                        <CheckBox x:Name="ToolPdfToolsCheck"
+                                                  Content="PDF Deep Extraction &amp; Page Lookups"
+                                                  FontSize="11.5" FontWeight="SemiBold"
+                                                  Margin="0,0,0,2"
+                                                  ToolTip="Allows AI to inspect specific pages, extract formulas, and analyze document structure." />
+                                        <TextBlock Text="Context retrieval from opened PDF textbooks."
+                                                   FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Margin="24,0,0,8" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Side-by-side Personality & Response Format Spec -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="1.25*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Personality / Persona -->
+                            <StackPanel Grid.Column="0">
+                                <DockPanel Margin="0,0,0,4">
+                                    <ui:Button DockPanel.Dock="Right"
+                                               Appearance="Transparent"
+                                               Padding="6,2"
+                                               FontSize="11"
+                                               Content="Reset Default"
+                                               Click="ResetPersonality_Click" />
+                                    <TextBlock Text="Personality (System Prompt)" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="Tone, teaching style, and study behavior."
+                                           FontSize="11"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                           Margin="0,0,0,6" />
+                                <TextBox x:Name="SystemPromptBox"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         Height="180"
+                                         Padding="8"
+                                         FontSize="12"
+                                         VerticalScrollBarVisibility="Auto" />
+                            </StackPanel>
+
+                            <!-- Response Format Spec -->
+                            <StackPanel Grid.Column="2">
+                                <DockPanel Margin="0,0,0,4">
+                                    <ui:Button DockPanel.Dock="Right"
+                                               Appearance="Transparent"
+                                               Padding="6,2"
+                                               FontSize="11"
+                                               Content="Reset Spec"
+                                               Click="ResetResponseFormat_Click" />
+                                    <TextBlock Text="Response Format (Charts &amp; Advanced UI)" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <CheckBox x:Name="IncludeResponseFormatCheck"
+                                          Content="Send Response Format spec beside Personality"
+                                          FontSize="11.5"
+                                          Margin="0,0,0,6"
+                                          Checked="IncludeResponseFormatCheck_Changed"
+                                          Unchecked="IncludeResponseFormatCheck_Changed" />
+                                <TextBox x:Name="ResponseFormatBox"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         FontFamily="Consolas, Courier New"
+                                         FontSize="11"
+                                         Height="160"
+                                         Padding="8"
+                                         VerticalScrollBarVisibility="Auto" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Section 3: Internet Research -->
+                <TextBlock Text="Internet Research" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+                <Border Padding="16"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <CheckBox x:Name="UseInternetCheck"
+                                  Content="Enable Internet Research by default in AI chat"
+                                  Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="110" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Web Search Provider" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <ComboBox x:Name="SearchProviderBox" SelectionChanged="SearchProviderBox_SelectionChanged">
+                                    <ComboBoxItem Content="Built-in Web (DuckDuckGo + Wikipedia — No Key)" Tag="BuiltInWeb" IsSelected="True" />
+                                    <ComboBoxItem Content="Tavily Search API (Requires Key)" Tag="Tavily" />
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Max Sources" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <ComboBox x:Name="MaxResultsBox">
+                                    <ComboBoxItem Content="2" Tag="2" />
+                                    <ComboBoxItem Content="4" Tag="4" IsSelected="True" />
+                                    <ComboBoxItem Content="6" Tag="6" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel x:Name="SearchKeyPanel" Visibility="Collapsed">
+                            <TextBlock Text="Search API Key (Tavily)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <ui:PasswordBox x:Name="SearchApiKeyBox" PlaceholderText="tvly-..." />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+
+
+                <!-- Connection Test Feedback -->
+                <TextBlock x:Name="TestStatusText"
+                           FontSize="12.5"
+                           TextWrapping="Wrap"
+                           Margin="2,2,2,0" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- PERSONALISATION TAB CONTENT -->
+        <ScrollViewer x:Name="PersonalisationTabScrollViewer"
+                      Grid.Row="2"
+                      Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto"
+                      PanningMode="VerticalOnly"
+                      PanningDeceleration="0.001"
+                      PanningRatio="1.0"
+                      IsManipulationEnabled="True"
+                      Padding="24,10,24,12">
+            <StackPanel>
+                <!-- CARD 1: Theme & Appearance Mode -->
+                <Border Padding="18"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <ui:SymbolIcon Symbol="DarkTheme24" FontSize="18" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Interface Theme Mode" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="Choose how InkWeaver displays light and dark visual surfaces, or automatically adapt with your Windows system preference."
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Margin="0,0,0,14" />
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- System Auto -->
+                            <RadioButton x:Name="ThemeSystemRadio"
+                                         Grid.Column="0"
+                                         GroupName="AppThemeGroup"
+                                         Checked="ThemeRadio_Checked">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="RadioCard"
+                                                Padding="14,14"
+                                                CornerRadius="8"
+                                                BorderThickness="1.5"
+                                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                                Background="{DynamicResource LayerFillColorDefaultBrush}"
+                                                Cursor="Hand">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <ui:SymbolIcon Symbol="Desktop24" FontSize="26" HorizontalAlignment="Center" Margin="0,0,0,8" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                <TextBlock Text="System Default" FontWeight="SemiBold" FontSize="12.5" HorizontalAlignment="Center" />
+                                                <TextBlock Text="Auto-adapts with Windows" FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="RadioCard" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                                <Setter TargetName="RadioCard" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
+
+                            <!-- Dark Mode -->
+                            <RadioButton x:Name="ThemeDarkRadio"
+                                         Grid.Column="2"
+                                         GroupName="AppThemeGroup"
+                                         Checked="ThemeRadio_Checked">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="RadioCard"
+                                                Padding="14,14"
+                                                CornerRadius="8"
+                                                BorderThickness="1.5"
+                                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                                Background="{DynamicResource LayerFillColorDefaultBrush}"
+                                                Cursor="Hand">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <ui:SymbolIcon Symbol="WeatherMoon24" FontSize="26" HorizontalAlignment="Center" Margin="0,0,0,8" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                                <TextBlock Text="Dark Mode" FontWeight="SemiBold" FontSize="12.5" HorizontalAlignment="Center" />
+                                                <TextBlock Text="Focused night reading" FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="RadioCard" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                                <Setter TargetName="RadioCard" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
+
+                            <!-- Light Mode -->
+                            <RadioButton x:Name="ThemeLightRadio"
+                                         Grid.Column="4"
+                                         GroupName="AppThemeGroup"
+                                         Checked="ThemeRadio_Checked">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="RadioCard"
+                                                Padding="14,14"
+                                                CornerRadius="8"
+                                                BorderThickness="1.5"
+                                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                                Background="{DynamicResource LayerFillColorDefaultBrush}"
+                                                Cursor="Hand">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <ui:SymbolIcon Symbol="WeatherSunny24" FontSize="26" HorizontalAlignment="Center" Margin="0,0,0,8" Foreground="#FFF59E0B" />
+                                                <TextBlock Text="Light Mode" FontWeight="SemiBold" FontSize="12.5" HorizontalAlignment="Center" />
+                                                <TextBlock Text="Clean daylight clarity" FontSize="10.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="RadioCard" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                                <Setter TargetName="RadioCard" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- CARD 2: Accent Color & Highlights -->
+                <Border Padding="18"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <ui:SymbolIcon Symbol="Color24" FontSize="18" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Accent Color &amp; Highlights" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="Select the color used for primary buttons, active tabs, calendar highlights, and study metrics."
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Margin="0,0,0,14" />
+
+                        <!-- System Accent Sync Checkbox -->
+                        <CheckBox x:Name="SyncAccentWithSystemCheck"
+                                  Content="Sync with Windows system accent color (Auto-adapt)"
+                                  FontWeight="Medium"
+                                  FontSize="12.5"
+                                  Checked="SyncAccentCheck_Changed"
+                                  Unchecked="SyncAccentCheck_Changed"
+                                  Margin="0,0,0,14" />
+
+                        <!-- Manual Palette Container -->
+                        <StackPanel x:Name="ManualAccentPanel">
+                            <TextBlock Text="Preset Color Palette" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+                            <!-- Swatches WrapPanel -->
+                            <WrapPanel Margin="0,0,0,14">
+                                <Button Tag="#7C4DFF" Width="36" Height="36" Margin="0,0,10,8" Cursor="Hand" ToolTip="InkWeaver Violet (#7C4DFF)" Click="AccentPresetButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="#7C4DFF" BorderThickness="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Tag="#0078D4" Width="36" Height="36" Margin="0,0,10,8" Cursor="Hand" ToolTip="Cobalt Blue (#0078D4)" Click="AccentPresetButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="#0078D4" BorderThickness="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Tag="#0284C7" Width="36" Height="36" Margin="0,0,10,8" Cursor="Hand" ToolTip="Sky Cyan (#0284C7)" Click="AccentPresetButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="#0284C7" BorderThickness="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Tag="#10B981" Width="36" Height="36" Margin="0,0,10,8" Cursor="Hand" ToolTip="Emerald Green (#10B981)" Click="AccentPresetButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="#10B981" BorderThickness="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Tag="#F59E0B" Width="36" Height="36" Margin="0,0,10,8" Cursor="Hand" ToolTip="Amber Gold (#F59E0B)" Click="AccentPresetButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="#F59E0B" BorderThickness="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Tag="#FF6B00" Width="36" Height="36" Margin="0,0,10,8" Cursor="Hand" ToolTip="Sunset Orange (#FF6B00)" Click="AccentPresetButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="#FF6B00" BorderThickness="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Tag="#E11D48" Width="36" Height="36" Margin="0,0,10,8" Cursor="Hand" ToolTip="Crimson Rose (#E11D48)" Click="AccentPresetButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="#E11D48" BorderThickness="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Tag="#EC4899" Width="36" Height="36" Margin="0,0,10,8" Cursor="Hand" ToolTip="Neon Pink (#EC4899)" Click="AccentPresetButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="#EC4899" BorderThickness="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Button Tag="#6366F1" Width="36" Height="36" Margin="0,0,10,8" Cursor="Hand" ToolTip="Slate Indigo (#6366F1)" Click="AccentPresetButton_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="36" Height="36" CornerRadius="18" Background="#6366F1" BorderThickness="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </WrapPanel>
+
+                            <TextBlock Text="Custom Hex Color" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <Border x:Name="CustomColorPreviewBox"
+                                        Width="32" Height="32"
+                                        CornerRadius="6"
+                                        BorderThickness="1.5"
+                                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                        Margin="0,0,8,0"
+                                        Background="#7C4DFF" />
+                                <ui:TextBox x:Name="CustomAccentHexBox"
+                                            PlaceholderText="#7C4DFF"
+                                            Width="130"
+                                            TextChanged="CustomAccentHexBox_TextChanged" />
+                                <ui:Button x:Name="ApplyCustomAccentButton"
+                                           Appearance="Secondary"
+                                           Content="Apply Hex"
+                                           Margin="8,0,0,0"
+                                           Click="ApplyCustomAccentButton_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- CARD 3: Web AI Provider Theming -->
+                <Border Padding="18"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <ui:SymbolIcon Symbol="Globe24" FontSize="18" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Web AI &amp; Embedded Browser Theming" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="Synchronize third-party Web AI services (ChatGPT, Claude, Gemini, Perplexity) with InkWeaver's theme."
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Margin="0,0,0,12" />
+
+                        <CheckBox x:Name="AdaptWebViewsThemeCheck"
+                                  Content="Adapt Web AI Chat &amp; WebViews to app theme (Requests Dark mode in ChatGPT, Gemini, and Claude when Dark mode is active)"
+                                  FontSize="12"
+                                  Checked="AdaptWebViewsThemeCheck_Changed"
+                                  Unchecked="AdaptWebViewsThemeCheck_Changed"
+                                  IsChecked="True" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom Action Bar -->
+        <Border Grid.Row="3"
+                Padding="24,12,24,18"
+                BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <DockPanel>
+                <ui:Button x:Name="TestButton"
+                           DockPanel.Dock="Left"
+                           Appearance="Secondary"
+                           Click="TestButton_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="PlugConnected24" FontSize="15" Margin="0,0,6,0" />
+                        <TextBlock Text="Test Connection" />
+                    </StackPanel>
+                </ui:Button>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ui:Button Content="Cancel" Appearance="Secondary" Margin="0,0,8,0" Click="Cancel_Click" />
+                    <ui:Button Content="Save Settings" Appearance="Primary" Click="Save_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</ui:FluentWindow>
+
